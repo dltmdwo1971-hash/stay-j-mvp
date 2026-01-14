@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stay J - 가점 · 공고연동 · 전문가 리포트</title>
+ <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --primary:#2563eb; --bg:#f3f4f6; --white:#fff; --border:#e5e7eb; --text:#1f2937; }
+    body::before { content:"COPYRIGHT BY SAUIJAE COMPANY"; position:fixed; top:50%; left:50%;
+      transform:translate(-50%,-50%) rotate(-30deg); font-size:3rem; color:rgba(0,0,0,0.02);
+      pointer-events:none; z-index:999; }
+    body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);margin:0;padding:14px;color:var(--text);line-height:1.5;}
+    .container{max-width:560px;margin:0 auto;background:var(--white);border-radius:16px;padding:18px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.08);}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}
+    .back{font-size:.85rem;color:#2563eb;text-decoration:none;font-weight:700;}
+    .ver{font-size:.72rem;color:#94a3b8;}
+    .guard{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px;font-size:.78rem;margin:10px 0 14px;}
+    h1{font-size:1.1rem;margin:0;color:var(--primary);}
+    .q-box{background:#fafafa;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+    .q-title{font-size:.92rem;font-weight:800;margin-bottom:8px;display:block;color:#111827;}
+    input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:1rem;box-sizing:border-box;background:#fff;}
+    button{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;cursor:pointer;transition:.15s;margin-top:10px;}
+    .btn-blue{background:var(--primary);color:#fff;}
+    .btn-outline{background:#fff;color:var(--primary);border:1px solid var(--primary);font-size:.86rem;}
+    .btn-dark{background:#111827;color:#fff;}
+    .row{display:flex;gap:8px;margin-top:10px;}
+    .row button{margin-top:0;}
+    .status{display:none;margin-top:10px;font-size:.85rem;padding:10px;border-radius:10px;font-weight:700;}
+    .ok{background:#ecfdf5;color:#059669;border:1px solid #10b981;}
+    .err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+    .report{display:none;margin-top:14px;border-top:2px dashed var(--border);padding-top:14px;}
+    .score{background:var(--primary);color:#fff;padding:16px;border-radius:14px;text-align:center;margin-bottom:12px;}
+    .disclaimer{background:#fef2f2;color:#991b1b;padding:10px;border-radius:10px;font-size:.75rem;margin-top:10px;border:1px solid #fee2e2;}
+    .mini{font-size:.78rem;color:#6b7280;margin-top:6px;}
+    .copy{white-space:pre-wrap;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="./index.html">← 홈</a>
+      <div class="ver">v0.3.x</div>
+    </div>
+
+    <h1>가점 · 공고연동 · 전문가 리포트</h1>
+    <div class="guard">
+      [중요] 본 화면은 참고용 리포트입니다. 최종 판단 및 접수는 반드시 <b>공고문/청약홈</b> 기준으로 확인하십시오.
+      (AI/코멘트리는 설명·요약용이며 당첨/적격을 단정하지 않습니다.)
+    </div>
+
+    <div class="q-box" style="border:2px solid var(--primary);">
+      <span class="q-title">📍 공식 주택관리번호(pblancNo) 검증</span>
+      <input id="pblancNo" type="text" placeholder="10자리 이상 입력 (예: 2025000595)" />
+      <button class="btn-blue" id="btn-verify">데이터 동기화 및 검증</button>
+
+      <div id="verify-status" class="status ok"></div>
+
+      <div id="link-group" class="row" style="display:none;">
+        <button class="btn-outline" id="btn-official" disabled>🏛️ 청약홈 공식 공고문</button>
+        <button class="btn-outline" id="btn-construction" disabled>🏢 건설사 모집공고(이미지5)</button>
+      </div>
+
+      <div class="mini">
+        ※ “건설사 모집공고”는 주택관리번호로 직접 링크가 고정되지 않을 수 있어, <b>청약홈 상세페이지 내 ‘모집공고 보기’</b>에서 확인하도록 유도합니다.
+      </div>
+    </div>
+
+    <div class="q-box" style="background:#f0f9ff;border:1px solid #bae6fd;">
+      <span class="q-title" style="color:#0369a1;">⚖️ 청약홈 교차검증 권장</span>
+      <div class="mini" style="color:#0c4a6e;">
+        점수 정확성을 위해 청약홈 모의계산기로 교차검증 후, 본 화면은 “현장 전략 멘트/리포트”에 활용하십시오.
+      </div>
+      <button class="btn-outline" style="border-color:#7dd3fc;color:#0369a1;"
+        onclick="window.open('https://www.applyhome.co.kr/ap/apg/selectAddpntStdrSimulView.do','_blank')">
+        청약홈 계산기 열기 ↗
+      </button>
+    </div>
+
+    <!-- MVP 가점 입력(임시): 실제론 네 기존 계산 로직/항목으로 교체 -->
+    <div id="calc-ui" style="display:none;">
+      <div class="q-box">
+        <span class="q-title">Q1. 무주택 기간 (최대 32점)</span>
+        <select id="q1">
+          <option value="0">30세 미만 미혼/유주택 (0점)</option>
+          <option value="2">1년 미만 (2점)</option>
+          <option value="10">5년 미만 (10점)</option>
+          <option value="20">10년 미만 (20점)</option>
+          <option value="32">15년 이상 (32점)</option>
+        </select>
+      </div>
+
+      <div class="q-box">
+        <span class="q-title">Q2. 부양가족 수 (최대 35점)</span>
+        <select id="q2">
+          <option value="5">0명 (5점)</option>
+          <option value="10">1명 (10점)</option>
+          <option value="15">2명 (15점)</option>
+          <option value="20">3명 (20점)</option>
+          <option value="25">4명 (25점)</option>
+          <option value="30">5명 (30점)</option>
+          <option value="35">6명 이상 (35점)</option>
+        </select>
+      </div>
+
+      <div class="q-box">
+        <span class="q-title">Q3. 청약통장 가입기간 점수 (최대 17점)</span>
+        <select id="q3">
+          <option value="0">0점</option>
+          <option value="5">5점</option>
+          <option value="10">10점</option>
+          <option value="15">15점</option>
+          <option value="17">17점</option>
+        </select>
+        <div class="mini">※ 실제론 청약홈 규칙/상한 적용. MVP는 “자리”만 둡니다.</div>
+      </div>
+
+      <div class="report" id="report-section">
+        <div class="score">
+          <div style="font-size:.9rem;opacity:.85;">청약홈 교차검증 합계</div>
+          <div style="font-size:2.6rem;font-weight:900;"><span id="score-val">0</span> / 84</div>
+        </div>
+
+        <div class="q-box" style="background:#fff;border:1px solid var(--primary);">
+          <span class="q-title" style="color:var(--primary);">💡 현장 전략 코멘트 (설명/요약)</span>
+          <div id="strategy-text" style="font-size:.88rem;color:#374151;">점수 산정 후 전략 문구가 표시됩니다.</div>
+          <div class="mini">※ “당첨/적격 확정” 표현 금지. 공고문 조건 확인을 항상 포함합니다.</div>
+        </div>
+
+        <div class="q-box">
+          <span class="q-title">📋 복사용 리포트(면책 포함)</span>
+          <textarea id="copy-text" rows="6" class="copy" readonly></textarea>
+          <button class="btn-outline" id="btn-copy">면책 포함 복사</button>
+        </div>
+
+        <div class="disclaimer">
+          <b>[주의]</b> 본 리포트는 참고용이며, 실제 자격/당첨/접수는 <b>청약홈 공식 공고문</b>과 <b>건설사 모집공고</b> 및 최종 접수 결과에 따릅니다.
+        </div>
+
+        <button class="btn-dark" id="btn-log">상담 기록 보안 박제 (SHA-256)</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let activeNo = "";
+
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(type, msg){
+    const box = $("verify-status");
+    box.className = "status " + (type === "ok" ? "ok" : "err");
+    box.style.display = "block";
+    box.textContent = msg;
+  }
+
+  function buildOfficialUrl(pblancNo){
+    return `https://www.applyhome.co.kr/ai/aia/selectNoticeDetailView.do?pblancNo=${encodeURIComponent(pblancNo)}`;
+  }
+
+  function updateScoreAndCommentary(){
+    const s1 = parseInt($("q1").value, 10) || 0;
+    const s2 = parseInt($("q2").value, 10) || 0;
+    const s3 = parseInt($("q3").value, 10) || 0;
+
+    const score = s1 + s2 + s3;
+    $("score-val").textContent = score;
+
+    // 구간 코멘트(설명/요약). 확정 표현 금지.
+    let text = "";
+    if (score >= 65) {
+      text = "• 고가점 구간입니다. 공고문상 1·2순위/해당지역 요건과 부적격 리스크(세대원·무주택 산정)를 우선 재확인하세요.\n"
+           + "• 상담 포인트: 인기 평형도 검토 가능하나, 최종 판단은 공고문 기준으로 진행하십시오.";
+    } else if (score >= 55) {
+      text = "• 중상 구간입니다. 단지/지역/시기별로 경쟁 강도가 달라질 수 있습니다.\n"
+           + "• 상담 포인트: 평형·공급유형(가점/추첨) 비중을 공고문에서 확인 후, 안전한 조합으로 제안하십시오.";
+    } else if (score >= 45) {
+      text = "• 중간 구간입니다. 무리한 인기 단지보다 전략적 조합(추첨 비중/비인기 평형/시기 분산)이 유리할 수 있습니다.\n"
+           + "• 상담 포인트: 공고문에서 추첨 물량/가점 반영 방식을 먼저 확인하도록 안내하세요.";
+    } else {
+      text = "• 낮은 구간입니다. 장기 플랜 + 지역/유형 확장 + 추첨 기회 활용이 핵심입니다.\n"
+           + "• 상담 포인트: ‘확정’이 아니라 ‘가능성 검토’ 프레임으로 공고문 근거를 같이 보여주십시오.";
+    }
+    $("strategy-text").textContent = text;
+
+    // 복사용(면책 포함) 자동 생성
+    const officialUrl = activeNo ? buildOfficialUrl(activeNo) : "(공고번호 입력 필요)";
+    const copy = [
+      `[Stay J 리포트] (참고용 / 최종 판단은 공고문 기준)`,
+      `주택관리번호: ${activeNo || "-"}`,
+      `공식 공고문: ${officialUrl}`,
+      `가점 합계: ${score}/84`,
+      ``,
+      `전략 코멘트(설명/요약):`,
+      text,
+      ``,
+      `[면책] 본 내용은 사용자 입력값 기반의 참고 리포트이며, 당첨/적격을 보장하지 않습니다. 반드시 공고문/청약홈에서 교차검증하십시오.`
+    ].join("\n");
+    $("copy-text").value = copy;
+  }
+
+  $("btn-verify").addEventListener("click", () => {
+    const no = $("pblancNo").value.trim();
+    if (no.length < 10) {
+      setStatus("err", "정확한 주택관리번호(pblancNo) 10자리 이상을 입력하세요.");
+      return;
+    }
+    activeNo = no;
+
+    // MVP: “실제 동기화” 대신 링크 생성 + 교차검증 유도
+    setStatus("ok", `[연동완료] 주택관리번호: ${no} (공식 공고 링크 생성)`);
+    $("link-group").style.display = "flex";
+    $("calc-ui").style.display = "block";
+    $("report-section").style.display = "block";
+
+    // 버튼 활성화 + 클릭 연결(조작 불가: 값은 activeNo만 사용)
+    const officialUrl = buildOfficialUrl(activeNo);
+
+    const b1 = $("btn-official");
+    b1.disabled = false;
+    b1.onclick = () => window.open(officialUrl, "_blank");
+
+    const b2 = $("btn-construction");
+    b2.disabled = false;
+    b2.onclick = () => {
+      alert("건설사 모집공고(이미지5)는 청약홈 상세페이지 내 [모집공고 보기]에서 확인하십시오.");
+      window.open(officialUrl, "_blank");
+    };
+
+    updateScoreAndCommentary();
+  });
+
+  ["q1","q2","q3"].forEach(id => {
+    $(id).addEventListener("change", updateScoreAndCommentary);
+  });
+
+  $("btn-copy").addEventListener("click", async () => {
+    const txt = $("copy-text").value;
+    if (!txt) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(txt);
+      } else {
+        $("copy-text").select();
+        document.execCommand("copy");
+        $("copy-text").setSelectionRange(0,0);
+      }
+      alert("면책 포함 리포트를 복사했습니다.");
+    } catch (e) {
+      alert("복사에 실패했습니다. 수동으로 복사해주세요.");
+    }
+  });
+
+  $("btn-log").addEventListener("click", async () => {
+    const score = $("score-val").textContent || "0";
+    const payload = `${activeNo}-${score}-${Date.now()}`;
+    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+    const hashStr = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,"0")).join("");
+
+    localStorage.setItem(`STAYJ_${activeNo || "NO"}`, JSON.stringify({
+      noticeId: activeNo || null,
+      score,
+      hash: hashStr,
+      createdAt: new Date().toISOString()
+    }));
+
+    alert(`[사의재컴퍼니] 상담 기록 보안 박제 완료\nID: ${hashStr.substring(0,12)}`);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stay J - 세금 요약 · 리스크 멘트</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:,">
+  
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <a class="back" href="./index.html">← 홈</a>
+      <h1>세금 요약 · 리스크 멘트 (MVP)</h1>
+      <p class="muted">
+        목적: 현장 상담에서 <b>오해/허위/과장</b>으로 분쟁이 나는 것을 차단하는 “가드 문구” 제공.<br>
+        ※ 본 페이지는 <b>세액 계산</b>을 하지 않습니다.
+      </p>
+      <div class="warn">
+        [주의] 세금은 케이스별로 달라 “확정 멘트”가 가장 위험합니다. 본 문구는 상담 리스크를 낮추기 위한 참고용이며,
+        최종 판단은 세무 전문가/공식 자료 기준으로 확인하십시오.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="pill">현장용 고정 멘트</div>
+      <textarea id="txt" readonly></textarea>
+      <button id="copy">면책 포함 복사</button>
+      <button class="gray" onclick="window.open('https://www.hometax.go.kr','_blank')">국세청 홈택스 열기 ↗</button>
+    </div>
+  </div>
+
+<script>
+  const msg = [
+    "[Stay J 세금 안내(참고용 / 확정 아님)]",
+    "",
+    "• 세금은 ‘보유기간/거주요건/취득가·양도가/주택수/조정지역/임대등록’ 등 변수로 달라 단정이 불가능합니다.",
+    "• 오늘 상담에서는 ‘대략적 방향’만 잡고, 최종 세액/신고 방식은 세무 전문가 또는 공식 자료로 확인하시는 것을 권장드립니다.",
+    "• 상담사가 확정 표현(‘무조건 비과세’, ‘세금 0원’)을 사용할 경우 오해·분쟁 위험이 큽니다.",
+    "",
+    "[면책] 본 문구는 일반 정보이며 개별 사례의 세액을 산정하거나 결과를 보장하지 않습니다."
+  ].join("\\n");
+  document.getElementById("txt").value = msg;
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText(msg);
+      alert("면책 포함 문구를 복사했습니다.");
+    }catch(e){
+      alert("복사 실패. 수동으로 복사해주세요.");
+    }
+  });
+</script>
+</body>
+</html>
